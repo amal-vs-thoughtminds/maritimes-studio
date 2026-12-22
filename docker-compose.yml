@@ -1,0 +1,47 @@
+# Run the whole studio:   docker compose up --build
+# Bring any model: add providers in the UI (Models page) or put keys in maritime-studio-be/.env.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: maritime_studio
+      POSTGRES_USER: studio
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-studio_local_pw}
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U studio -d maritime_studio"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  backend:
+    build: ./maritime-studio-be
+    # Provider keys and options come from maritime-studio-be/.env (copy .env.example). Optional.
+    env_file:
+      - path: ./maritime-studio-be/.env
+        required: false
+    ports: ["8000:8000"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://studio:${POSTGRES_PASSWORD:-studio_local_pw}@db:5432/maritime_studio
+      CORS_ORIGINS: http://localhost:3000
+      SECRET_FILE: /data/.studio_secret
+    volumes: [studio-data:/data]
+    depends_on:
+      db: { condition: service_healthy }
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./maritime-studio-fe
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    ports: ["3000:3000"]
+    depends_on:
+      backend: { condition: service_healthy }
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  studio-data:

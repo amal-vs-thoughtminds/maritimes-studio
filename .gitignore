@@ -1,0 +1,6 @@
+.env
+.venv/
+node_modules/
+.next/
+__pycache__/
+.studio_secret
