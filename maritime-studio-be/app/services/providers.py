@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import os
 import time
+
+import httpx
 from datetime import datetime, timezone
 
 from sqlalchemy import select, update
@@ -264,8 +266,21 @@ def default_model(db: Session) -> LLMModel | None:
             or db.scalar(select(LLMModel).where(LLMModel.enabled.is_(True)).order_by(LLMModel.created_at)))
 
 
+def available_models(ptype: str, key: str) -> list[str] | None:
+    """The model ids the key's account can use, for providers that list them (OpenAI). None when unknown."""
+    if ptype != "openai":
+        return None
+    try:
+        r = httpx.get("https://api.openai.com/v1/models", headers={"Authorization": f"Bearer {key}"}, timeout=10)
+        r.raise_for_status()
+        return [m["id"] for m in r.json().get("data", []) if isinstance(m, dict) and m.get("id")]
+    except Exception:
+        return None
+
+
 def bootstrap_from_env(db: Session, env=os.environ) -> list[str]:
-    """Register a provider for every API key found in the environment (once per provider type)."""
+    """Register a provider for every API key found in the environment (once per provider type), with the
+    catalog models the key can use, and test the connection."""
     created = []
     for ptype, s in CATALOG.items():
         key = next((env[k] for k in s["env"] if env.get(k)), None)
@@ -274,8 +289,13 @@ def bootstrap_from_env(db: Session, env=os.environ) -> list[str]:
         p = Provider(name=f"{s['label']} (from environment)", type=ptype, credentials=merge_credentials(ptype, {"api_key": key}), status="untested")
         db.add(p)
         db.flush()
-        for mid, _ in s["models"][:3]:
+        usable = available_models(ptype, key)
+        ids = [mid for mid, _ in s["models"] if usable is None or mid in usable][:3] or [mid for mid, _ in s["models"][:3]]
+        for mid in ids:
             create_model(db, p, mid)
+        db.commit()
+        if usable is not None:  # the key answered: confirm a model replies
+            record_test(db, p, test_provider(p, ids[0]))
         created.append(ptype)
     db.commit()
     return created

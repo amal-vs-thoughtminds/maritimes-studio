@@ -14,7 +14,7 @@ os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL", "postgresql+psy
 os.environ["SECRET_FILE"] = f"{_tmp}/secret.key"
 for k in ("OPENAI_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY", "ANTHROPIC_API_KEY", "MISTRAL_API_KEY",
           "GROQ_API_KEY", "DEEPSEEK_API_KEY", "XAI_API_KEY", "OPENROUTER_API_KEY"):
-    os.environ.pop(k, None)
+    os.environ[k] = ""  # blank, not removed: a blank value also overrides a developer's .env
 
 
 def _chunk(delta: dict, finish=None) -> str:

@@ -1,4 +1,4 @@
-"""Maritime agent app, packaged by Maritime Agent Studio. Edit it freely.
+"""Maritime agent app, packaged by Acqua Forge. Edit it freely.
 
   GET  /              chat page
   GET  /health        liveness and configuration summary

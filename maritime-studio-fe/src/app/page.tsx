@@ -21,7 +21,7 @@ export default function Dashboard() {
     <div className="space-y-8">
       <section className="grid-sea relative overflow-hidden rounded-3xl p-8 text-white md:p-10">
         <div className="relative z-10 max-w-2xl">
-          <Badge tone="lime">Agent Studio</Badge>
+          <Badge tone="lime">Acqua Forge · Maritime agent studio</Badge>
           <h1 className="mt-4 text-3xl font-bold leading-tight md:text-4xl">Agents for ports, vessels and voyages, <span className="text-lime">on any model.</span></h1>
           <p className="mt-3 text-muted-dark">Design an agent, give it maritime tools and guardrails, test it live, then export it as a container that runs anywhere. Connect OpenAI, Gemini, Claude or your own endpoint.</p>
           <div className="mt-6 flex flex-wrap gap-3">
@@ -54,11 +54,11 @@ export default function Dashboard() {
       <section className="grid grid-cols-2 gap-4 lg:grid-cols-4 xl:grid-cols-6">
         {!s ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-28" />) : (<>
           <Stat label="Agents" value={s.totals.agents} sub={`${s.totals.published} published`} />
-          <Stat label="Runs · 30 days" value={fmtNum(s.runs.total)} sub={`${s.runs.last_24h} in the last 24 h`} />
+          <Stat label={`Runs · ${s.window_days} days`} value={fmtNum(s.runs.total)} sub={`${s.runs.last_24h} in the last 24 h`} />
           <Stat label="Success rate" value={`${s.runs.success_rate}%`} tone={s.runs.success_rate < 90 ? "bad" : undefined} sub={`${s.runs.guardrail_interventions} guardrail actions`} />
           <Stat label="p95 latency" value={fmtMs(s.runs.p95_latency_ms)} sub={`avg ${fmtMs(s.runs.avg_latency_ms)}`} />
           <Stat label="Tokens" value={fmtNum(s.runs.tokens)} sub={`${fmtNum(s.runs.tool_calls)} tool calls`} />
-          <Stat label="Model spend" value={fmtUsd(s.runs.cost_usd)} sub={s.default_model ? `Default: ${s.default_model}` : "No default model yet"} />
+          <Stat label="Model spend" value={fmtUsd(s.runs.cost_usd)} sub={s.default_model ? `Default: ${s.default_model.name}` : "No default model yet"} />
         </>)}
       </section>
 

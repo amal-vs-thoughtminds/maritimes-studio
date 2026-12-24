@@ -11,9 +11,9 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import Agent, EvalCase, Guardrail, KnowledgeBase, KnowledgeChunk, KnowledgeDoc, Run, Setting, Tool
+from app.models import Agent, EvalCase, Guardrail, KnowledgeBase, KnowledgeChunk, KnowledgeDoc, Provider, Run, Setting, Tool
 from app.runtime.knowledge import chunk_text
-from app.services import toolbox, versions
+from app.services import providers, toolbox, versions
 from app.services.seed.knowledge_docs import KNOWLEDGE_BASES
 from app.services.seed.templates import TEMPLATES
 
@@ -97,12 +97,17 @@ def _add_kb(db: Session, spec: dict) -> KnowledgeBase:
 
 def _history(db: Session, agents: dict[str, Agent], now: datetime, rng: random.Random) -> None:
     runs = []
+    models = RUN_MODELS
+    default = providers.default_model(db)
+    if default:  # history on the model the workspace has connected
+        p = db.get(Provider, default.provider_id)
+        models = [(default.name, p.type if p else "", default.cost_in or 0.0, default.cost_out or 0.0)]
     for day in range(14, -1, -1):
         for _ in range(rng.randint(5, 13) + (4 if day < 5 else 0)):
             tpl_id = rng.choice(list(agents))
             a = agents[tpl_id]
             prompt = rng.choice(RUN_PROMPTS.get(tpl_id, ["What can you help me with?"]))
-            label, ptype, pin, pout = rng.choice(RUN_MODELS)
+            label, ptype, pin, pout = rng.choice(models)
             t = (now - timedelta(days=day, hours=rng.uniform(0, 22 if day else 3))).replace(microsecond=0)
             if t > now:
                 continue

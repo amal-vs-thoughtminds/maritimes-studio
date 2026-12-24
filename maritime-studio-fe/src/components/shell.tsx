@@ -1,8 +1,10 @@
 "use client";
-import { Activity, Anchor, BookOpen, Bot, Cpu, Database, LayoutDashboard, Map, Settings, ShieldCheck, Sparkles, Wrench } from "lucide-react";
+import { Activity, BookOpen, Bot, Cpu, Database, LayoutDashboard, Map, Settings, ShieldCheck, Sparkles, Wrench } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { BrandLockup } from "@/components/brand";
+import { Intro } from "@/components/intro";
 import { UiProvider, cx } from "@/components/ui";
 
 const groups = [
@@ -18,11 +20,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
   return (
     <UiProvider>
+      <Intro />
       <div className="flex min-h-screen">
         <aside className="grid-sea sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto text-white md:flex">
-          <Link href="/" className="flex items-center gap-2.5 px-6 py-6">
-            <span className="grid size-9 place-items-center rounded-xl bg-lime text-ink"><Anchor className="size-5" aria-hidden /></span>
-            <span className="leading-tight"><span className="block text-base font-bold">Maritime</span><span className="block text-xs text-muted-dark">Agent Studio</span></span>
+          <Link href="/" className="flex items-center px-6 py-6" aria-label="Acqua Forge, maritime agent studio: dashboard">
+            <BrandLockup target />
           </Link>
           <nav className="flex flex-1 flex-col gap-4 px-3" aria-label="Main">
             {groups.map((g) => (
@@ -44,7 +46,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </aside>
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="grid-sea flex items-center justify-between gap-3 px-5 py-3 text-white md:hidden">
-            <span className="shrink-0 font-bold">Maritime Agent Studio</span>
+            <Link href="/" className="shrink-0" aria-label="Acqua Forge: dashboard"><BrandLockup target style={{ fontSize: 13 }} /></Link>
             <nav className="flex gap-3 overflow-x-auto text-xs" aria-label="Mobile">{flat.map((n) => <Link key={n.href} href={n.href} className={cx("whitespace-nowrap", active(n.href) ? "text-lime" : "text-muted-dark")}>{n.label}</Link>)}</nav>
           </header>
           <main className="mx-auto w-full max-w-7xl flex-1 px-5 py-8 md:px-10 md:py-10">{children}</main>

@@ -3,6 +3,7 @@ import { AlertCircle, Bot, CheckCircle2, Loader2, RotateCcw, Send, ShieldAlert, 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
+import { Markdown } from "@/components/markdown";
 import { Badge, Button, Code, cx, fmtUsd } from "@/components/ui";
 import { streamChat } from "@/lib/api";
 import type { ChatEvent } from "@/lib/api";
@@ -92,8 +93,8 @@ export function ChatPanel({ agentId, starters, disabledReason }: { agentId: stri
                 </div>
               ))}
               {(m.text || m.pending) && (
-                <div className={cx("whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm leading-relaxed", m.role === "user" ? "bg-brand text-white" : "bg-mist text-text")}>
-                  {m.text || <span className="inline-flex items-center gap-2 text-muted"><Loader2 className="size-3.5 animate-spin" /> Thinking…</span>}
+                <div className={cx("rounded-2xl px-4 py-3 text-sm leading-relaxed", m.role === "user" ? "whitespace-pre-wrap bg-brand text-white" : "bg-mist text-text")}>
+                  {m.text ? (m.role === "assistant" ? <Markdown text={m.text} /> : m.text) : <span className="inline-flex items-center gap-2 text-muted"><Loader2 className="size-3.5 animate-spin" /> Thinking…</span>}
                 </div>
               )}
               {m.error && (

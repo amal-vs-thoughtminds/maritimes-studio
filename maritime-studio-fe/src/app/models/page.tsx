@@ -78,7 +78,7 @@ export default function ModelsPage() {
               </dl>
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <Badge tone={m.supports_tools ? "green" : "amber"}>{m.supports_tools ? "Tool calling" : "No tool calling"}</Badge>
-                <Badge tone={m.provider_status === "connected" ? "green" : m.provider_status === "error" ? "red" : "gray"}>{m.provider_status === "connected" ? "Connected" : m.provider_status === "error" ? "Needs attention" : "Not tested"}</Badge>
+                <Badge tone={m.provider_status === "connected" ? "green" : ["failed", "error"].includes(m.provider_status) ? "red" : "gray"}>{m.provider_status === "connected" ? "Connected" : ["failed", "error"].includes(m.provider_status) ? "Needs attention" : "Not tested"}</Badge>
                 <span className="text-xs text-muted">{m.agents_using} agent{m.agents_using === 1 ? "" : "s"}</span>
               </div>
               <div className="mt-4 flex flex-wrap gap-2 border-t border-ink/5 pt-4">
@@ -103,7 +103,7 @@ export default function ModelsPage() {
                   <h3 className="truncate font-bold text-ink">{p.name}</h3>
                   <p className="text-xs text-muted">{p.label} · {p.model_count} model{p.model_count === 1 ? "" : "s"}</p>
                 </div>
-                <Badge tone={p.status === "connected" ? "green" : p.status === "error" ? "red" : "gray"}>{p.status === "connected" ? "Connected" : p.status === "error" ? "Needs attention" : "Not tested"}</Badge>
+                <Badge tone={p.status === "connected" ? "green" : ["failed", "error"].includes(p.status) ? "red" : "gray"}>{p.status === "connected" ? "Connected" : ["failed", "error"].includes(p.status) ? "Needs attention" : "Not tested"}</Badge>
               </div>
               <ul className="mt-4 space-y-1.5 text-xs">
                 {Object.entries(p.credentials).map(([k, v]) => <li key={k} className="flex justify-between gap-3 rounded-lg bg-mist px-3 py-2"><span className="font-semibold text-muted">{k.replace(/_/g, " ")}</span><span className="truncate font-mono text-ink">{v}</span></li>)}

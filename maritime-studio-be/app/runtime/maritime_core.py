@@ -821,3 +821,8 @@ def run_builtin(ds: Dataset, key: str, args: dict, now: datetime | None = None) 
         return {"error": str(e)}
     except (ValueError, KeyError, TypeError) as e:
         return {"error": f"Could not run {key}: {e}"}
+
+
+# The AcquaMinds agents' tools for the Port of Barcelona (Nova, Helm, Echo, Compass, Beacon, Tide, Gateway).
+# The module adds them to BUILTIN_TOOLS when it loads; importing it here makes them part of every runtime.
+from . import acquaminds  # noqa: E402,F401

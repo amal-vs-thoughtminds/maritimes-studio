@@ -1,6 +1,10 @@
-import { AlertTriangle, Anchor, Bot, Cloud, Fuel, Leaf, Route, Scale, ShieldCheck, Ship, Timer, Waves } from "lucide-react";
+import { AlertTriangle, Anchor, BookOpen, Bot, CalendarRange, Clock, Cloud, Coins, Compass, Droplets, Fuel, HardHat, Leaf, Radar, Radio, Route, Scale, ShieldCheck, Ship, Siren, Timer, Truck, Waves } from "lucide-react";
 
-const map = { anchor: Anchor, timer: Timer, route: Route, cloud: Cloud, leaf: Leaf, shield: ShieldCheck, alert: AlertTriangle, fuel: Fuel, scale: Scale, ship: Ship, waves: Waves };
+const map = {
+  anchor: Anchor, timer: Timer, route: Route, cloud: Cloud, leaf: Leaf, shield: ShieldCheck, alert: AlertTriangle, fuel: Fuel, scale: Scale, ship: Ship, waves: Waves,
+  radar: Radar, clock: Clock, coins: Coins, book: BookOpen,
+  calendar: CalendarRange, hardhat: HardHat, radio: Radio, compass: Compass, siren: Siren, droplets: Droplets, truck: Truck,
+};
 
 export function TemplateIcon({ name, className = "size-5" }: { name?: string; className?: string }) {
   const I = (name && map[name as keyof typeof map]) || Bot;

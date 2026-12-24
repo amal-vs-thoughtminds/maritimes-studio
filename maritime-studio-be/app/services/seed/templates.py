@@ -133,3 +133,8 @@ Always search the knowledge base first and answer from the passages, naming the 
         "tools": [], "guardrails": ["no_invented_data"], "knowledge": [], "starters": [], "evals": [],
     },
 ]
+
+
+from app.services.seed.acquaminds_agents import AGENT_TEMPLATES  # noqa: E402
+
+TEMPLATES[0:0] = AGENT_TEMPLATES  # the AcquaMinds agents first

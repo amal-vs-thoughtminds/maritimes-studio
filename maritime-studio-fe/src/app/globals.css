@@ -8,6 +8,7 @@
   --color-sky: #4c8df6;
   --color-sky-soft: #9cc0fb;
   --color-lime: #e3ff67;
+  --color-mark: #095fd6; /* the ThoughtMinds mark */
   --color-mist: #f2f6fd;
   --color-text: #1a1d2e;
   --color-muted: #4b494b;
@@ -24,4 +25,75 @@ h1, h2, h3 { letter-spacing: -0.02em; }
   background-image: radial-gradient(circle at 20% 0%, rgba(76,141,246,.35), transparent 45%),
     linear-gradient(180deg, var(--color-navy), var(--color-ink));
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { :not(.intro, .intro *) { transition: none !important; animation: none !important; } }
+
+/* --- The logo (components/brand.tsx), sized in em: the mark on its white tile, the name, the tagline --- */
+.brand-lockup { display: inline-flex; align-items: center; gap: .7em; font-size: 16px; line-height: 1; }
+.brand-tile { position: relative; display: grid; place-items: center; flex: none; width: 2.25em; height: 2.25em; }
+.brand-tile::before { content: ""; position: absolute; inset: 0; border-radius: .62em; background: #fff; box-shadow: 0 .35em 1em rgba(3, 11, 43, .28); }
+.brand-mark { position: relative; width: 1.6em; height: 1.6em; color: var(--color-mark); }
+.brand-words { display: flex; flex-direction: column; gap: .36em; white-space: nowrap; }
+.brand-name { display: block; font-size: 1.0625em; font-weight: 700; letter-spacing: -.01em; color: #fff; }
+.brand-tag { display: block; font-size: .5625em; font-weight: 600; letter-spacing: .13em; text-transform: uppercase; color: var(--color-muted-dark); }
+
+/* --- The opening (components/intro.tsx): the anchor draws itself, becomes the mark, the logo flies to its place --- */
+.intro { position: fixed; inset: 0; z-index: 100; display: none; place-items: center; cursor: pointer; }
+html.intro-on .intro { display: grid; }
+html.intro-on [data-brand="target"] { visibility: hidden; }
+.intro-backdrop { position: absolute; inset: 0; background-image: radial-gradient(circle at 50% 46%, rgba(76, 141, 246, .32), transparent 52%), linear-gradient(180deg, var(--color-navy), var(--color-ink)); }
+.intro-lockup { position: relative; font-size: clamp(28px, 4.2vw, 72px); line-height: 1; transform-origin: 0 0; transform: translateX(0); }
+.intro-words { position: absolute; left: calc(100% + .7em); top: 50%; transform: translateY(-50%); }
+.intro-svg { position: absolute; left: 50%; top: 50%; width: 2.48em; height: 2.48em; margin: -1.24em 0 0 -1.24em; overflow: visible; transform: scale(1); }
+
+/* 1. The anchor draws itself, settling like one hanging from its chain (CSS alone, from the first paint) */
+.intro .i-anchor { transform-origin: 100px 50px; animation: i-settle 1s cubic-bezier(.3, .7, .3, 1) both; }
+.intro :is(.i-arms, .i-ring, .i-stock, .i-barbs, .i-eye) { fill: none; stroke: #fff; stroke-linecap: round; transition: stroke .35s ease; }
+.intro :is(.i-arms, .i-stock, .i-barbs, .i-eye) { stroke-width: 12.5; stroke-dasharray: 1; stroke-dashoffset: 1; animation: i-draw .4s cubic-bezier(.5, 0, .3, 1) forwards; }
+.intro .i-eye { animation-delay: .08s; transform-origin: 100px 50px; }
+.intro .i-stock { animation-delay: .42s; animation-duration: .28s; }
+.intro .i-arms { animation-delay: .5s; animation-duration: .42s; }
+.intro .i-barbs { animation-delay: .86s; animation-duration: .16s; }
+.intro .i-shank { transform-origin: 100px 62.5px; transform: scaleY(0); animation: i-grow .36s cubic-bezier(.5, 0, .3, 1) .22s forwards; }
+.intro .i-bar { fill: #fff; transform-origin: 100px 102.9px; transition: fill .35s ease; }
+.intro .i-slot { fill: #fff; transform-origin: 100px 176px; transform: scaleX(0); }
+.intro .i-ring { opacity: 0; transform-origin: 100px 101.3px; transform: translate(0px, -1.3px) scale(.709) rotate(0deg); stroke-width: 17.63; stroke-dasharray: 50 50; stroke-dashoffset: 0; }
+.intro .i-final { fill: var(--color-mark); opacity: 0; }
+.intro .i-star { fill: var(--color-mark); stroke: var(--color-mark); stroke-width: 6.5; stroke-linejoin: round; transform-origin: 100px 102.9px; transform: rotate(-90deg) scale(.01); opacity: 0; }
+.intro .brand-tile::before { transform: scale(.3); opacity: 0; }
+@keyframes i-draw { to { stroke-dashoffset: 0; } }
+@keyframes i-grow { to { transform: scaleY(1); } }
+@keyframes i-settle { 0% { transform: rotate(-9deg); } 60% { transform: rotate(3deg); } 100% { transform: rotate(0deg); } }
+
+/* 2. Its white tile comes in behind it, and it turns ThoughtMinds blue */
+.intro.p-tile .brand-tile::before { transform: none; opacity: 1; transition: transform .45s cubic-bezier(.2, .9, .25, 1.12), opacity .25s ease; }
+.intro.p-tile .intro-svg { transform: scale(.645); transition: transform .5s cubic-bezier(.3, .7, .2, 1); }
+.intro.p-tile :is(.i-arms, .i-ring, .i-stock, .i-barbs, .i-eye) { stroke: var(--color-mark); }
+.intro.p-tile .i-bar { fill: var(--color-mark); }
+
+/* 3. It becomes the mark: the arms swing over and close into the ring, the shank and the eye fold into the
+   star, and the channel opens at the bottom */
+.intro.p-morph .i-arms { opacity: 0; }
+.intro.p-morph .i-ring {
+  opacity: 1; transform: translate(0px, 0px) scale(1) rotate(180deg); stroke-width: 35.34; stroke-dasharray: 100 0; stroke-dashoffset: 25;
+  transition: transform .75s cubic-bezier(.65, 0, .35, 1), stroke-width .75s cubic-bezier(.65, 0, .35, 1), stroke-dasharray .75s cubic-bezier(.65, 0, .35, 1), stroke-dashoffset .75s cubic-bezier(.65, 0, .35, 1);
+}
+.intro.p-morph .i-bar { transform: scaleY(.01); opacity: 0; transition: transform .5s cubic-bezier(.6, 0, .4, 1), opacity .15s ease .35s; }
+.intro.p-morph .i-slot { transform: scaleX(1); transition: transform .4s cubic-bezier(.4, 0, .2, 1) .35s; }
+.intro.p-morph :is(.i-stock, .i-barbs) { opacity: 0; transition: opacity .2s ease; }
+.intro.p-morph .i-eye { transform: translate(0px, 52.9px) scale(.01); transition: transform .5s cubic-bezier(.6, 0, .4, 1); }
+.intro.p-morph .i-star { opacity: 1; transform: rotate(0deg) scale(1); transition: transform .55s cubic-bezier(.34, 1.56, .64, 1) .32s, opacity .15s ease .32s; }
+
+/* 4. The exact ThoughtMinds mark takes over */
+.intro.p-mark .i-final { opacity: 1; transition: opacity .2s ease; }
+.intro.p-mark :is(.i-ring, .i-slot) { opacity: 0; transition: opacity .2s ease .05s; }
+
+/* 5. The name comes in beside it, the tagline below */
+.intro .intro-words :is(.brand-name, .brand-tag) { opacity: 0; transform: translateY(.4em); }
+.intro.p-words .intro-lockup { transform: translateX(calc(-1 * var(--recenter, 0px))); transition: transform .6s cubic-bezier(.65, 0, .35, 1); }
+.intro.p-words .intro-words .brand-name { opacity: 1; transform: none; transition: opacity .45s ease .12s, transform .6s cubic-bezier(.2, .8, .2, 1) .12s; }
+.intro.p-words .intro-words .brand-tag { opacity: 1; transform: none; transition: opacity .45s ease .28s, transform .6s cubic-bezier(.2, .8, .2, 1) .28s; }
+
+/* 6. It flies to its place in the sidebar while the page appears */
+.intro.p-fly { pointer-events: none; }
+.intro.p-fly .intro-backdrop { opacity: 0; transition: opacity .62s ease .08s; }
+.intro.p-skip { opacity: 0; pointer-events: none; transition: opacity .26s ease; }
