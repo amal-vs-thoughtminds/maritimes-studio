@@ -1,6 +1,10 @@
-# Maritime Agent Studio: Frontend
+# Acqua Forge: Frontend
 
 Next.js 15 and Tailwind 4 interface for building, testing and exporting maritime AI agents. The palette and type follow thoughtminds.ai.
+
+## Name and logo
+
+**Acqua Forge**, with "Maritime agent studio" below it, and the ThoughtMinds mark on a white tile (`src/components/brand.tsx`, traced from the brand file; tab icon `src/app/icon.svg`). Every time the studio is opened or reloaded it plays a short opening (`src/components/intro.tsx`, styles at the end of `globals.css`): a ship's anchor draws itself and turns into the mark (its arms close into the ring, its shank and eye fold into the star, the channel opens), the name comes in, and the logo flies to the sidebar. Moving between pages does not replay it, and a click skips it. Skipped when the system asks for reduced motion, unless the address has `?intro`.
 
 ## Pages
 

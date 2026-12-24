@@ -2,6 +2,7 @@
 import { Activity, Search, ShieldAlert, Wrench } from "lucide-react";
 import { useState } from "react";
 
+import { Markdown } from "@/components/markdown";
 import { Badge, Button, Card, Chip, Drawer, Empty, ErrorBox, Input, Json, PageHeader, RunBadge, Select, Skeleton, fmtMs, fmtNum, fmtUsd, timeAgo } from "@/components/ui";
 import { api } from "@/lib/api";
 import type { Run, TraceStep } from "@/lib/api";
@@ -64,13 +65,14 @@ function RunDetail({ id }: { id: string }) {
   if (r.error) return <ErrorBox message={r.error} />;
   if (!r.data) return <Skeleton className="h-64" />;
   const d: Run & { trace: TraceStep[] } = r.data;
-  const steps = d.trace.filter((s) => ["tool_call", "tool", "guardrail"].includes(s.type));
+  const results = new Map(d.trace.filter((s) => s.type === "tool_result").map((s) => [s.id, s.result]));
+  const steps = d.trace.filter((s) => ["tool_call", "tool", "guardrail"].includes(s.type)).map((s) => (s.type === "tool_call" && results.has(s.id) ? { ...s, result: results.get(s.id) } : s));
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-2"><RunBadge status={d.status} /><Badge tone="blue">{d.model_label}</Badge><Badge>{fmtMs(d.latency_ms)}</Badge><Badge>{fmtNum(d.input_tokens)} in · {fmtNum(d.output_tokens)} out</Badge><Badge>{fmtUsd(d.cost_usd)}</Badge></div>
-      <section><h3 className="mb-2 text-sm font-bold uppercase tracking-wide text-muted">Question</h3><div className="rounded-2xl bg-brand p-4 text-sm text-white">{d.input}</div></section>
+      <section><h3 className="mb-2 text-sm font-bold uppercase tracking-wide text-muted">Question</h3><div className="whitespace-pre-wrap rounded-2xl bg-brand p-4 text-sm text-white">{d.input}</div></section>
       {steps.length > 0 && <section><h3 className="mb-2 text-sm font-bold uppercase tracking-wide text-muted">What the agent did</h3><ol className="space-y-3">{steps.map((s, i) => <Step key={i} s={s} />)}</ol></section>}
-      <section><h3 className="mb-2 text-sm font-bold uppercase tracking-wide text-muted">Answer</h3>{d.error ? <ErrorBox message={d.error.message} /> : <div className="whitespace-pre-wrap rounded-2xl bg-white p-4 text-sm leading-relaxed">{d.output}</div>}</section>
+      <section><h3 className="mb-2 text-sm font-bold uppercase tracking-wide text-muted">Answer</h3>{d.error ? <ErrorBox message={d.error} /> : <div className="rounded-2xl bg-white p-4 text-sm leading-relaxed"><Markdown text={d.output} /></div>}</section>
     </div>
   );
 }

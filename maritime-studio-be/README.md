@@ -1,4 +1,4 @@
-# Maritime Agent Studio: Backend
+# Acqua Forge: Backend
 
 FastAPI service behind the studio. It stores agents, versions, evaluations, runs and knowledge in PostgreSQL, calls **any model provider** through LiteLLM, and exports each agent as a self-contained Docker app.
 
@@ -12,6 +12,7 @@ FastAPI service behind the studio. It stores agents, versions, evaluations, runs
 | **Agents** | Versions with publish and restore, a streaming playground, evaluations, run history with full traces, dashboard analytics. |
 | **Export** | `GET /api/agents/{id}/export` returns a zip: FastAPI app, chat page, Dockerfile, compose file and the agent runtime. No keys inside. |
 | **Operational register** | Ports, berths, 90 vessels, voyages, bookings, inspections, certificates, tariffs and bunker prices, stored in the same database. |
+| **AcquaMinds agents** | Nova, Helm, Echo, Compass, Beacon, Tide and Gateway for the Port of Barcelona: 29 `acq_*` tools, their guardrails, five knowledge bases, test cases, versions and run history (`app/runtime/acquaminds.py`, `app/services/seed/acquaminds*.py`). |
 
 ## Run it
 
@@ -24,7 +25,7 @@ uvicorn app.main:app --reload
 
 PostgreSQL only. Run `docker compose up -d db` in the parent folder, or set `DATABASE_URL=postgresql+psycopg://user:pass@host:5432/db`. Interactive API docs are at `/docs`.
 
-Connect a model in the UI (Models page) or set any of `OPENAI_API_KEY`, `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, `MISTRAL_API_KEY`, `GROQ_API_KEY`, `DEEPSEEK_API_KEY`, `XAI_API_KEY`, `OPENROUTER_API_KEY` and a provider is registered at startup.
+Connect a model in the UI (Models page) or set any of `OPENAI_API_KEY`, `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`, `MISTRAL_API_KEY`, `GROQ_API_KEY`, `DEEPSEEK_API_KEY`, `XAI_API_KEY`, `OPENROUTER_API_KEY` (in the environment or in `.env`) and a provider is registered at startup, with the catalog models the key can use, and its connection is tested.
 
 ## Configuration
 

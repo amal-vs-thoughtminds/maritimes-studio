@@ -124,7 +124,7 @@ def _readme(cfg: AgentConfig, slug: str, provider_label: str, env_keys: list[str
 
 {cfg.description or 'A maritime agent.'}
 
-Packaged by Maritime Agent Studio on {datetime.now(timezone.utc):%Y-%m-%d} (agent version {agent_version if agent_version else 'draft'}). Model: `{cfg.model.model}`.
+Packaged by Acqua Forge (maritime agent studio) on {datetime.now(timezone.utc):%Y-%m-%d} (agent version {agent_version if agent_version else 'draft'}). Model: `{cfg.model.model}`.
 
 {extra}## Run it
 
@@ -225,7 +225,7 @@ def build(db: Session, agent: Agent, version: int | None = None) -> tuple[str, b
     if chunks:
         files["data/knowledge.json"] = ("data", json.dumps(chunks, ensure_ascii=False, separators=(",", ":")))
     for p in sorted(Path(runtime_pkg.__file__).parent.glob("*.py")):
-        files[f"runtime/{p.name}"] = ("code", p.read_text(encoding="utf-8"))
+        files[f"runtime/{p.name}"] = ("code", p.read_bytes())  # verbatim: the same bytes the studio runs
     files["app/__init__.py"] = ("code", "")
     files["app/main.py"] = ("code", (TEMPLATES / "main.py.tpl").read_text(encoding="utf-8"))
     files["app/static/index.html"] = ("code", (TEMPLATES / "index.html.tpl").read_text(encoding="utf-8"))

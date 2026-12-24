@@ -11,7 +11,7 @@ import type { Agent, AgentInput, EvalRun } from "@/lib/api";
 import { useAsync } from "@/lib/use-async";
 
 type Tab = "configure" | "capabilities" | "versions" | "evals" | "export";
-const ICONS = ["bot", "anchor", "timer", "route", "cloud", "leaf", "shield", "alert", "fuel", "scale", "ship", "waves"];
+const ICONS = ["bot", "anchor", "timer", "route", "cloud", "leaf", "shield", "alert", "fuel", "scale", "ship", "waves", "radar", "clock", "coins", "book", "calendar", "hardhat", "radio", "compass", "siren", "droplets", "truck"];
 
 export default function AgentBuilder() {
   const { id } = useParams<{ id: string }>();
@@ -232,7 +232,7 @@ function Evals({ agent, dirty }: { agent: Agent; dirty: boolean }) {
             {res ? (res.passed ? <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-emerald-600" /> : <XCircle className="mt-0.5 size-5 shrink-0 text-red-600" />) : <span className="mt-0.5 size-5 shrink-0 rounded-full border-2 border-ink/15" />}
             <div className="min-w-0 flex-1"><p className="font-semibold text-ink">{c.name}</p><p className="text-sm text-muted">{c.prompt}</p>
               <div className="mt-2 flex flex-wrap gap-1.5">{Object.entries(c.expect).map(([k, v]) => <Badge key={k}>{k.replace(/_/g, " ")}: {Array.isArray(v) ? v.join(", ") : String(v)}</Badge>)}</div>
-              {res && !res.passed && <ul className="mt-2 space-y-1 text-xs text-red-700">{(res.checks ?? []).filter((x) => !x.passed).map((x, i) => <li key={i}>{x.label}{x.detail ? `: ${x.detail}` : ""}</li>)}{res.error && <li>{res.error}</li>}</ul>}</div>
+              {res && !res.passed && <ul className="mt-2 space-y-1 text-xs text-red-700">{(res.checks ?? []).filter((x) => !x.ok).map((x, i) => <li key={i}>{x.label}</li>)}{res.error && <li>{res.error}</li>}</ul>}</div>
             <Button variant="ghost" size="sm" aria-label={`Remove ${c.name}`} onClick={() => del(c.id)}><Trash2 className="size-4" /></Button></div></Card>);
         })}</ul>)}
       {last && <p className="text-sm text-muted">Last run: <b className="text-ink">{last.passed} of {last.total} passed</b> on {last.model_label} in {fmtMs(last.duration_ms)}.</p>}

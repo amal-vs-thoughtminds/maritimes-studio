@@ -45,11 +45,11 @@ export type Version = { id: string; version: number; note: string; created_at: s
 export type KB = { id: string; name: string; description: string; documents: number; passages: number; agents_using: number; created_at: string };
 export type KDoc = { id: string; title: string; chars?: number; passages?: number; created_at: string; [k: string]: unknown };
 export type EvalCase = { id: string; agent_id: string; name: string; prompt: string; expect: Record<string, unknown>; created_at: string };
-export type EvalRun = { id: string; agent_id: string; status: string; model_label: string; total: number; passed: number; duration_ms: number; results: { name: string; passed: boolean; checks?: { label: string; passed: boolean; detail?: string }[]; output?: string; error?: string }[] };
+export type EvalRun = { id: string; agent_id: string; status: string; model_label: string; total: number; passed: number; duration_ms: number; results: { name: string; passed: boolean; checks?: { label: string; ok: boolean }[]; output?: string; error?: string }[] };
 export type TraceStep = { type: string; id?: string; name?: string; args?: Record<string, unknown>; result?: unknown; round?: number; ok?: boolean; [k: string]: unknown };
 export type Run = {
   id: string; agent_id: string; agent_name: string; source: string; status: string; model_label: string; provider_type: string; input: string; output: string;
-  latency_ms: number; input_tokens: number; output_tokens: number; cost_usd: number; tool_count: number; guardrail_count: number; error: { code: string; message: string } | null; created_at: string;
+  latency_ms: number; input_tokens: number; output_tokens: number; cost_usd: number; tool_count: number; guardrail_count: number; error: string | null; created_at: string;
 };
 export type RunDetail = Run & { trace: TraceStep[]; session_id: string | null };
 export type ExportPreview = {
@@ -63,7 +63,7 @@ export type Dashboard = {
   per_day: { date: string; runs: number; errors: number; cost_usd: number }[]; top_tools: { name: string; calls: number }[]; top_guardrails: { name: string; hits: number }[];
   agents: { agent_id: string; name: string; runs: number; error_rate: number; cost_usd: number; avg_latency_ms: number }[];
   models: { model: string; runs: number; tokens: number; cost_usd: number }[];
-  setup: { key: string; label: string; done: boolean; href: string; hint: string }[]; default_model: string | null;
+  setup: { key: string; label: string; done: boolean; href: string; hint: string }[]; default_model: { id: string; name: string } | null;
 };
 export type System = {
   database: { engine: string; version: string; database: string; host: string; tables: number; connected: boolean };
